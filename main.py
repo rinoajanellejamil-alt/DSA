@@ -94,3 +94,75 @@ def quick_sort(arr):
             stack.append(left)
 
     return a, comparisons[0], movements
+
+
+"""
+Jamil: Bucket Sort with metrics
+"""
+
+
+def bucket_sort(arr):
+
+    a = list(arr)
+
+    comparisons = 0
+    movements = 0
+
+    if len(a) <= 1:
+        return a, comparisons, movements
+
+    min_value = a[0]
+    max_value = a[0]
+
+    for num in a[1:]:
+        if num < min_value:
+            min_value = num
+        if num > max_value:
+            max_value = num
+
+    if min_value == max_value:
+        return a, comparisons, movements
+
+    bucket_count = max(1, int(len(a) ** 0.5))
+    buckets = [[] for _ in range(bucket_count)]
+
+    value_range = max_value - min_value + 1
+
+    for num in a:
+        index = ((num - min_value) * bucket_count) // value_range
+
+        if index >= bucket_count:
+            index = bucket_count - 1
+
+        buckets[index].append(num)
+        movements += 1
+
+    for bucket in buckets:
+
+        for i in range(1, len(bucket)):
+
+            key = bucket[i]
+            j = i - 1
+
+            while j >= 0:
+                comparisons += 1
+
+                if bucket[j] > key:
+                    bucket[j + 1] = bucket[j]
+                    movements += 1
+                    j -= 1
+                else:
+                    break
+
+            bucket[j + 1] = key
+            movements += 1
+
+    sorted_list = []
+
+    for bucket in buckets:
+        for num in bucket:
+            sorted_list.append(num)
+            movements += 1
+
+    return sorted_list, comparisons, movements
+
