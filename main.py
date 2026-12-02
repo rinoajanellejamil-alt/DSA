@@ -1,10 +1,17 @@
 
+
+
+import os
+import random
+import time
+
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "group4_library_book_ids.txt")
+
+
 """
 Cabalona part: Quick Sort with metrics 
 """
-
-import random
-
 
 def _median_of_three(a, lo, hi, counter):
     """Return the median VALUE of three randomly chosen elements in a[lo..hi].
@@ -166,3 +173,115 @@ def bucket_sort(arr):
 
     return sorted_list, comparisons, movements
 
+
+# =====================================================================
+# Data loading
+# =====================================================================
+
+def load_book_ids(path=DATA_FILE):
+    """Read integer accession IDs (newline, space or comma separated)."""
+    with open(path, "r") as f:
+        text = f.read().replace(",", " ")
+    return [int(tok) for tok in text.split()]
+
+
+# =====================================================================
+# Options 1 and 2: run one algorithm and display its results
+# =====================================================================
+
+def run_algorithm(name, sort_func, book_ids):
+    """Run sort_func, print sorted list + metrics, return the sorted list."""
+    start = time.perf_counter()
+    sorted_ids, comparisons, movements = sort_func(book_ids)
+    elapsed = time.perf_counter() - start
+
+    print(f"\n--- {name} ---")
+    print("Sorted Book IDs:")
+    print(sorted_ids)
+    print(f"\nExecution time : {elapsed:.6f} seconds")
+    print(f"Comparisons    : {comparisons}")
+    print(f"Data movements : {movements}")
+    return sorted_ids
+
+
+# =====================================================================
+# Option 3: Side-by-side performance benchmark table
+# TODO (teammate): fill in this function.
+# =====================================================================
+
+def option_3_benchmark(book_ids):
+    print("\nOption 3 (benchmark table) is not implemented yet.")
+    # Your code here, e.g.:
+    #   qs_sorted, qs_comp, qs_moves = quick_sort(book_ids)
+    #   bs_sorted, bs_comp, bs_moves = bucket_sort(book_ids)
+    #   ...time both and print a side-by-side table...
+
+
+# =====================================================================
+# Option 4: Domain Query - First 10 and Last 10 Book IDs in sorted order
+# =====================================================================
+
+def option_4_domain_query(book_ids, sorted_ids=None):
+    """Display the first 10 and last 10 book IDs in sorted order."""
+    if sorted_ids is None:                     # Option 1/2 not run yet
+        sorted_ids, _, _ = quick_sort(book_ids)
+
+    n = len(sorted_ids)
+    k = min(10, n)
+
+    print("\n" + "=" * 52)
+    print(" OPTION 4 - DOMAIN QUERY: LIBRARY BOOK ID RANGE")
+    print("=" * 52)
+    print(f" Total books in catalog: {n}\n")
+
+    print(f" First {k} Book IDs (lowest accession numbers):")
+    for rank, bid in enumerate(sorted_ids[:k], start=1):
+        print(f"   {rank:>2}. {bid}")
+
+    print(f"\n Last {k} Book IDs (highest accession numbers):")
+    for rank, bid in enumerate(sorted_ids[-k:], start=n - k + 1):
+        print(f"   {rank:>{len(str(n))}}. {bid}")
+    print("=" * 52)
+
+
+# =====================================================================
+# Main menu
+# =====================================================================
+
+def main():
+    try:
+        book_ids = load_book_ids()
+    except FileNotFoundError:
+        print(f"Could not find dataset: {DATA_FILE}")
+        print("Put group4_library_book_ids.txt in the same folder as this file.")
+        return
+
+    print(f"Loaded {len(book_ids)} book IDs from {os.path.basename(DATA_FILE)}")
+    sorted_ids = None          # remembers the latest result from Option 1 or 2
+
+    while True:
+        print("\n===== UNIVERSITY LIBRARY BOOK ID CATALOGER =====")
+        print("1. Quick Sort")
+        print("2. Bucket Sort")
+        print("3. Performance Benchmark (side-by-side)")
+        print("4. Domain Query (First 10 and Last 10 Book IDs)")
+        print("5. Exit")
+        choice = input("Choose an option (1-5): ").strip()
+
+        if choice == "1":
+            sorted_ids = run_algorithm("Quick Sort", quick_sort, book_ids)
+        elif choice == "2":
+            sorted_ids = run_algorithm("Bucket Sort", bucket_sort, book_ids)
+        elif choice == "3":
+            option_3_benchmark(book_ids)
+        elif choice == "4":
+            option_4_domain_query(book_ids, sorted_ids)
+        elif choice == "5":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid choice. Please enter a number from 1 to 5.")
+
+
+if __name__ == "__main__":
+    main()
